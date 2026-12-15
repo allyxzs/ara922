@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Testes (100% offline)
+        run: |
+          chmod +x bin/ara922
+          ./bin/ara922 --version
+          python -m unittest discover -s tests -v
+      - name: Demo determinística e comandos do domínio
+        run: |
+          ./bin/ara922 demo
+          ./bin/ara922 balanco
+          ./bin/ara922 bateria --capacidade 1200
+          ./bin/ara922 emissoes
+      - name: Gráfico byte a byte
+        run: |
+          ./bin/ara922 grafico /tmp/ara922-grafico.svg
+          diff assets/grafico.svg /tmp/ara922-grafico.svg
